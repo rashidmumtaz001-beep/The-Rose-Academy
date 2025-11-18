@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="ur" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rose Academy Management System</title>
+    <!-- Load Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Poppins Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Custom Styles & Dark Mode Transitions */
+        :root {
+            --primary-color: #fce7f3; /* Light Pink/Rose for backgrounds */
+            --accent-color: #db2777; /* Deep Rose/Pink for accents */
+            --text-color: #1f2937; /* Dark Grey */
+            --bg-color: #ffffff; /* White */
+        }
+        
+        .dark {
+            --primary-color: #27272a; /* Dark background */
+            --accent-color: #f472b6; /* Bright Pink for accents */
+            --text-color: #e5e7eb; /* Light Grey */
+            --bg-color: #18181b; /* Slightly darker base */
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        /* Styling for the main content screens */
+        .content-screen {
+            min-height: calc(100vh - 80px); /* Adjust based on header height */
+        }
+
+        /* Custom scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--primary-color);
+        }
+
+        /* Custom styling for dashboard cards and tables */
+        .card {
+            background-color: var(--primary-color);
+            transition: background-color 0.3s, transform 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .dark .card {
+            background-color: var(--primary-color);
+            box-shadow: 0 10px 15px -3px rgba(255, 255, 255, 0.1), 0 4px 6px -2px rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Confirmation Modal Structure (Hidden by default) -->
+    <div id="confirmation-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 transition-opacity duration-300">
+        <div class="bg-white dark:bg-zinc-800 rounded-xl p-6 w-full max-w-sm transform transition-all shadow-2xl">
+            <h3 class="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-4" id="modal-title">Confirm Action</h3>
+            <p class="text-gray-600 dark:text-gray-300 mb-6" id="modal-message">Are you sure you want to proceed with this action?</p>
+            <div class="flex justify-end space-x-3">
+                <button onclick="hideModal()" class="px-4 py-2 text-gray-700 dark:text-gray-300 bg-gray-200 dark:bg-zinc-700 rounded-lg hover:bg-gray-300 dark:hover:bg-zinc-600 transition-colors">Cancel</button>
+                <button id="modal-confirm-button" class="px-4 py-2 text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application Container -->
+    <div class="min-h-screen flex flex-col md:flex-row">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="w-full md:w-64 bg-white dark:bg-zinc-900 shadow-xl md:shadow-none p-4 md:min-h-screen flex flex-col transition-all duration-300 border-b md:border-b-0 md:border-r border-gray-200 dark:border-zinc-700">
+            <!-- Logo/Title -->
+            <div class="text-center md:mb-8 mb-4">
+                <h1 id="institute-name-display" class="text-3xl font-bold text-accent-color transition-colors duration-300">Rose Academy</h1>
+                <p class="text-xs text-gray-500 dark:text-gray-400">Management Dashboard</p>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex md:flex-col space-x-2 md:space-x-0 md:space-y-2 overflow-x-auto pb-2 md:pb-0">
+                <a href="#" onclick="showScreen('dashboard')" class="nav-item flex items-center px-4 py-2 rounded-lg text-sm font-medium hover:bg-pink-100 dark:hover:bg-zinc-800 transition-colors" data-tab="dashboard">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l-7-7m7 7v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                    Dashboard
+                </a>
+                <a href="#" onclick="showScreen('attendance')" class="nav-item flex items-center px-4 py-2 rounded-lg text-sm font-medium hover:bg-pink-100 dark:hover:bg-zinc-800 transition-colors" data-tab="attendance">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Attendance Management
+                </a>
+                <a href="#" onclick="showScreen('students')" class="nav-item flex items-center px-4 py-2 rounded-lg text-sm font-medium hover:bg-pink-100 dark:hover:bg-zinc-800 transition-colors" data-tab="students">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20v-2c0-.656-.126-1.283-.356-1.857M9 20H4v-2a3 3 0 015-1.857M9 20v-2a3 3 0 00-5.356-1.857M12 12a3 3 0 100-6 3 3 0 000 6zm-5.606 1.745a4 4 0 0111.212 0 4 4 0 01-11.212 0z"></path></svg>
+                    Student Management
+                </a>
+                <a href="#" onclick="showScreen('fees')" class="nav-item flex items-center px-4 py-2 rounded-lg text-sm font-medium hover:bg-pink-100 dark:hover:bg-zinc-800 transition-colors" data-tab="fees">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 7v-1m0-1c-1.657 0-3-.895-3-2s1.343-2 3-2 3-.895 3-2m0 0H9m1.72-11.962A6.874 6.874 0 0012 2c2.146 0 4.21.579 6.002 1.625M9.75 12h-3M7.5 15h3M12 12c.318 0 .628.069.921.218A10.02 10.02 0 0116 20"></path></svg>
+                    Fees Management
+                </a>
+                <a href="#" onclick="showScreen('tests')" class="nav-item flex items-center px-4 py-2 rounded-lg text-sm font-medium hover:bg-pink-100 dark:hover:bg-zinc-800 transition-colors" data-tab="tests">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                    Test Management
+                </a>
+                <a href="#" onclick="showScreen('settings')" class="nav-item flex items-center px-4 py-2 rounded-lg text-sm font-medium hover:bg-pink-100 dark:hover:bg-zinc-800 transition-colors" data-tab="settings">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    Settings
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-4 md:p-8 overflow-y-auto content-screen">
+            <!-- Loading Indicator / Initial State -->
+            <div id="loading" class="text-center py-12 text-lg font-medium text-gray-500 dark:text-gray-400">
+                Loading Application...
+            </div>
+            
+            <!-- Dynamic Content Screens -->
+            <div id="screen-dashboard" class="hidden"></div>
+            <div id="screen-attendance" class="hidden"></div>
+            <div id="screen-students" class="hidden"></div>
+            <div id="screen-fees" class="hidden"></div>
+            <div id="screen-tests" class="hidden"></div>
+            <div id="screen-settings" class="hidden"></div>
+        </main>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Core Application Logic ---
+
+        // Global state and references
+        let currentTab = 'dashboard';
+        let students = [];
+        let attendance = [];
+        let fees = [];
+        let tests = [];
+        let settings = {};
+        const DATA_KEYS = ['students', 'attendance', 'fees', 'tests'];
+
+        const DEFAULT_SETTINGS = {
+            instituteName: 'Rose Academy',
+            theme: 'light' // or 'dark'
+        };
+
+        /** UTILITY FUNCTIONS **/
+
+        /** Loads data from localStorage or initializes default values. */
+        const loadData = () => {
+            DATA_KEYS.forEach(key => {
+                const data = localStorage.getItem(key);
+                if (data) {
+                    eval(`${key} = JSON.parse(data);`);
+                }
+            });
+
+            const savedSettings = localStorage.getItem('settings');
+            settings = savedSettings ? JSON.parse(savedSettings) : DEFAULT_SETTINGS;
+
+            // Ensure unique IDs for placeholder data if lists are empty
+            if (students.length === 0) {
+                students = [
+                    { id: crypto.randomUUID(), name: 'Ali Raza', class: '10th', contact: '0300-1234567', rollNo: '1001' },
+                    { id: crypto.randomUUID(), name: 'Sara Khan', class: '9th', contact: '0300-7654321', rollNo: '9005' },
+                    { id: crypto.randomUUID(), name: 'Fahad Mehmood', class: '10th', contact: '0300-1122334', rollNo: '1002' }
+                ];
+                saveData('students');
+            }
+        };
+
+        /** Saves a specific data array or settings to localStorage. */
+        const saveData = (key) => {
+            if (DATA_KEYS.includes(key) || key === 'settings') {
+                const data = eval(key);
+                localStorage.setItem(key, JSON.stringify(data));
+            } else {
+                console.error(`Attempted to save invalid key: ${key}`);
+            }
+            // Re-render relevant parts after save
+            if (key !== 'settings') {
+                updateDashboardStats();
+                showScreen(currentTab);
+            }
+        };
+
+        /** Formats a Date object to YYYY-MM-DD */
+        const formatDate = (date) => {
+            const d = new Date(date);
+            const month = '' + (d.getMonth() + 1);
+            const day = '' + d.getDate();
+            const year = d.getFullYear();
+            return [year, month.padStart(2, '0'), day.padStart(2, '0')].join('-');
+        };
+
+        /** Confirmation Modal Handler */
+        let confirmActionCallback = null;
+        const showConfirmationModal = (title, message, callback) => {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            document.getElementById('confirmation-modal').classList.remove('hidden');
+            confirmActionCallback = callback;
+        };
+
+        const hideModal = () => {
+            document.getElementById('confirmation-modal').classList.add('hidden');
+            confirmActionCallback = null;
+        };
+
+        document.getElementById('modal-confirm-button').addEventListener('click', () => {
+            if (confirmActionCallback) {
+                confirmActionCallback();
+            }
+            hideModal();
+        });
+
+
+        /** THEME/SETTINGS LOGIC **/
+
+        /** Applies the current theme setting (light/dark) */
+        const applyTheme = () => {
+            if (settings.theme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+            // Update the display of the Institute Name
+            document.getElementById('institute-name-display').textContent = settings.instituteName;
+        };
+
+        /** Toggles between light and dark mode */
+        const toggleTheme = () => {
+            settings.theme = settings.theme === 'light' ? 'dark' : 'light';
+            saveData('settings');
+            applyTheme();
+        };
+
+
+        /** SPA NAVIGATION LOGIC **/
+
+        /** Shows a specific screen and hides others */
+        const showScreen = (tabName) => {
+            currentTab = tabName;
+            
+            // Hide all screens
+            document.querySelectorAll('[id^="screen-"]').forEach(el => el.classList.add('hidden'));
+            
+            // Show the target screen and execute its renderer
+            const targetScreen = document.getElementById(`screen-${tabName}`);
+            if (targetScreen) {
+                targetScreen.classList.remove('hidden');
+                
+                // Call the appropriate render function
+                switch (tabName) {
+                    case 'dashboard': renderDashboard(); break;
+                    case 'attendance': renderAttendance(); break;
+                    case 'students': renderStudents(); break;
+                    case 'fees': renderFees(); break;
+                    case 'tests': renderTests(); break;
+                    case 'settings': renderSettings(); break;
+                }
+            }
+
+            // Update active state in sidebar
+            document.querySelectorAll('.nav-item').forEach(item => {
+                if (item.getAttribute('data-tab') === tabName) {
+                    item.classList.add('bg-pink-200', 'dark:bg-pink-700', 'text-accent-color');
+                    item.classList.remove('text-gray-600', 'dark:text-gray-300');
+                } else {
+                    item.classList.remove('bg-pink-200', 'dark:bg-pink-700', 'text-accent-color');
+                    item.classList.add('text-gray-600', 'dark:text-gray-300');
+                }
+            });
+        };
+
+        /** DASHBOARD RENDERER **/
+
+        /** Calculates and updates quick statistics */
+        const updateDashboardStats = () => {
+            const totalStudents = students.length;
+            const today = formatDate(new Date());
+            const todayAttendance = attendance.find(a => a.date === today)?.records.filter(r => r.status === 'Present').length || 0;
+            const totalFeesCollected = fees.filter(f => f.status === 'Paid').reduce((sum, f) => sum + f.amount, 0);
+            
+            // Upcoming Test (next 30 days)
+            const upcomingTest = tests.filter(t => new Date(t.date) > new Date()).sort((a, b) => new Date(a.date) - new Date(b.date))[0];
+            const upcomingTestTitle = upcomingTest ? `${upcomingTest.title} (${upcomingTest.class}) on ${upcomingTest.date}` : 'No upcoming tests';
+
+            return {
+                totalStudents,
+                todayAttendance,
+                totalFeesCollected,
+                upcomingTestTitle
+            };
+        };
+
+        /** Creates an inline SVG chart for fees collected by month */
+        const createFeesChart = () => {
+            const monthlyFees = fees.reduce((acc, f) => {
+                if (f.status === 'Paid') {
+                    const monthKey = f.month.split(' ')[0]; // E.g., 'October'
+                    acc[monthKey] = (acc[monthKey] || 0) + f.amount;
+                }
+                return acc;
+            }, {});
+
+            const sortedMonths = Object.keys(monthlyFees).sort(); // Simple alphabetical sort for demo
+            const values = sortedMonths.map(key => monthlyFees[key]);
+            const maxVal = Math.max(...values, 1000); // Ensure non-zero max
+            
+            const chartWidth = 400;
+            const chartHeight = 200;
+            const barWidth = 30;
+            const barSpacing = (chartWidth - (barWidth * values.length)) / (values.length + 1);
+
+            let svgContent = `<svg viewBox="0 0 ${chartWidth} ${chartHeight}" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">`;
+            
+            // X-axis line
+            svgContent += `<line x1="0" y1="${chartHeight}" x2="${chartWidth}" y2="${chartHeight}" stroke="#d1d5db" stroke-width="1"/>`;
+            
+            // Bars
+            values.forEach((val, index) => {
+                const barHeight = (val / maxVal) * (chartHeight - 20); // Scale bar height
+                const x = barSpacing + (barSpacing + barWidth) * index;
+                const y = chartHeight - barHeight;
+                
+                // Bar
+                svgContent += `<rect x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" fill="var(--accent-color)" rx="3" ry="3"/>`;
+                
+                // Label (Month Name)
+                svgContent += `<text x="${x + barWidth / 2}" y="${chartHeight + 15}" font-size="10" text-anchor="middle" fill="var(--text-color)">${sortedMonths[index].substring(0, 3)}</text>`;
+
+                // Value Label
+                svgContent += `<text x="${x + barWidth / 2}" y="${y - 5}" font-size="10" text-anchor="middle" fill="var(--text-color)">${Math.round(val/1000)}k</text>`;
+            });
+
+            svgContent += '</svg>';
+            return svgContent;
+        };
+
+        /** Renders the Dashboard content */
+        const renderDashboard = () => {
+            const stats = updateDashboardStats();
+            const feesChart = createFeesChart();
+
+            const screen = document.getElementById('screen-dashboard');
+            screen.innerHTML = `
+                <h2 class="text-3xl font-semibold mb-6 text-gray-800 dark:text-gray-100">Dashboard - ${settings.instituteName}</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- Card 1: Total Students -->
+                    <div class="card p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-200">
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-300 uppercase">Total Students</p>
+                        <p class="text-4xl font-bold mt-1 text-gray-900 dark:text-white">${stats.totalStudents}</p>
+                    </div>
+                    <!-- Card 2: Attendance Today -->
+                    <div class="card p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-200">
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-300 uppercase">Attendance Today</p>
+                        <p class="text-4xl font-bold mt-1 text-gray-900 dark:text-white">${stats.todayAttendance} / ${stats.totalStudents}</p>
+                    </div>
+                    <!-- Card 3: Fees Collected (Total) -->
+                    <div class="card p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-200">
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-300 uppercase">Fees Collected (Total)</p>
+                        <p class="text-4xl font-bold mt-1 text-gray-900 dark:text-white">Rs. ${stats.totalFeesCollected.toLocaleString()}</p>
+                    </div>
+                    <!-- Card 4: Upcoming Test -->
+                    <div class="card p-6 rounded-xl shadow-lg hover:shadow-xl transition duration-200">
+                        <p class="text-sm font-medium text-gray-500 dark:text-gray-300 uppercase">Upcoming Test</p>
+                        <p class="text-lg font-semibold mt-2 text-gray-900 dark:text-white">${stats.upcomingTestTitle}</p>
+                    </div>
+                </div>
+
+                <!-- Fees Chart Widget -->
+                <div class="card p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-semibold mb-4 text-gray-800 dark:text-gray-100">Fees Collection Trend</h3>
+                    <div class="w-full overflow-x-auto">
+                        <div class="min-w-[450px] h-[250px] flex items-center justify-center pt-5">
+                            ${feesChart}
+                        </div>
+                    </div>
+                </div>
+            `;
+        };
+        
+        /** ATTENDANCE RENDERER **/
+
+        /** Renders the Attendance screen */
+        const renderAttendance = () => {
+            const today = formatDate(new Date());
+            const studentOptions = students.map(s => `<option value="${s.id}">${s.name} (${s.rollNo})</option>`).join('');
+            
+            const screen = document.getElementById('screen-attendance');
+            screen.innerHTML = `
+                <h2 class="text-3xl font-semibold mb-6">Attendance Management</h2>
+
+                <!-- Mark Attendance Section -->
+                <div class="card p-6 rounded-xl mb-8">
+                    <h3 class="text-xl font-medium mb-4 text-accent-color">Mark Daily Attendance: ${today}</h3>
+                    <form id="attendance-form" class="space-y-4">
+                        <div>
+                            <label for="att-date" class="block text-sm font-medium mb-1">Date</label>
+                            <input type="date" id="att-date" value="${today}" class="w-full p-2 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700" required>
+                        </div>
+                        
+                        <div id="attendance-list" class="space-y-3 max-h-96 overflow-y-auto pr-2">
+                            <!-- Student Attendance List will be injected here -->
+                        </div>
+
+                        <button type="submit" class="w-full bg-accent-color text-white p-3 rounded-lg hover:bg-pink-700 transition-colors font-semibold">Save Attendance</button>
+                    </form>
+                </div>
+                
+                <!-- History Section -->
+                <div class="card p-6 rounded-xl">
+                    <h3 class="text-xl font-medium mb-4 text-accent-color">Attendance History</h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200 dark:divide-zinc-700">
+                            <thead class="bg-gray-50 dark:bg-zinc-800">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Present Count</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendance-history-table" class="divide-y divide-gray-200 dark:divide-zinc-700">
+                                <!-- History Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            // Attach event listeners and populate lists after DOM is ready
+            populateAttendanceList();
+            renderAttendanceHistory();
+
+            document.getElementById('attendance-form').addEventListener('submit', handleAttendanceSubmit);
+            document.getElementById('att-date').addEventListener('change', populateAttendanceList);
+        };
+
+        /** Populates the list of students to mark attendance */
+        const populateAttendanceList = () => {
+            const date = document.getElementById('att-date').value;
+            const todayRecord = attendance.find(a => a.date === date);
+
+            const listContainer = document.getElementById('attendance-list');
+            listContainer.innerHTML = students.map(s => {
+                const status = todayRecord?.records.find(r => r.studentId === s.id)?.status || 'Present';
+                const presentChecked = status === 'Present' ? 'checked' : '';
+                const absentChecked = status === 'Absent' ? 'checked' : '';
+                
+                return `
+                    <div class="flex items-center justify-between p-3 bg-white dark:bg-zinc-800 rounded-lg border dark:border-zinc-700">
+                        <span class="font-medium">${s.name} (${s.rollNo})</span>
+                        <div class="flex space-x-4">
+                            <label class="inline-flex items-center">
+                                <input type="radio" name="att-${s.id}" value="Present" class="text-green-500 focus:ring-green-500" ${presentChecked} required>
+                                <span class="ml-2">Present</span>
+                            </label>
+                            <label class="inline-flex items-center">
+                                <input type="radio" name="att-${s.id}" value="Absent" class="text-red-500 focus:ring-red-500" ${absentChecked} required>
+                                <span class="ml-2">Absent</span>
+                            </label>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        /** Handles the submission of the attendance form */
+        const handleAttendanceSubmit = (e) => {
+            e.preventDefault();
+            const date = document.getElementById('att-date').value;
+            const form = e.target;
+            
+            const newRecords = students.map(s => {
+                const status = form.querySelector(`input[name="att-${s.id}"]:checked`)?.value || 'Absent';
+                return { studentId: s.id, status };
+            });
+
+            const existingIndex = attendance.findIndex(a => a.date === date);
+            
+            if (existingIndex > -1) {
+                attendance[existingIndex].records = newRecords;
+            } else {
+                attendance.push({ date, records: newRecords });
+            }
+            
+            attendance.sort((a, b) => new Date(b.date) - new Date(a.date));
+            saveData('attendance');
+            alert('Attendance saved successfully!'); // Using native alert minimally for success message
+            renderAttendanceHistory();
+        };
+
+        /** Renders the Attendance History table */
+        const renderAttendanceHistory = () => {
+            const tableBody = document.getElementById('attendance-history-table');
+            tableBody.innerHTML = attendance.map(record => {
+                const presentCount = record.records.filter(r => r.status === 'Present').length;
+                const totalStudents = students.length;
+                
+                return `
+                    <tr class="hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">${record.date}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">${presentCount} / ${totalStudents}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <button onclick="viewAttendanceDetails('${record.date}')" class="text-accent-color hover:underline">View Details</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        /** Placeholder for viewing attendance details (could be a modal) */
+        const viewAttendanceDetails = (date) => {
+            const record = attendance.find(a => a.date === date);
+            if (!record) return;
+
+            const studentDetails = record.records.map(r => {
+                const student = students.find(s => s.id === r.studentId);
+                const statusClass = r.status === 'Present' ? 'text-green-600' : 'text-red-600';
+                return `<li class="flex justify-between p-1"><span>${student?.name || 'Unknown'}</span> <span class="${statusClass} font-semibold">${r.status}</span></li>`;
+            }).join('');
+
+            alert(`Attendance Details for ${date}:\n\n${studentDetails.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ')}`);
+        };
+
+
+        /** STUDENT MANAGEMENT RENDERER & LOGIC **/
+
+        /** Renders the Student Management screen */
+        const renderStudents = () => {
+            const screen = document.getElementById('screen-students');
+            screen.innerHTML = `
+                <h2 class="text-3xl font-semibold mb-6">Student Management</h2>
+
+                <!-- Add/Edit Student Form -->
+                <div class="card p-6 rounded-xl mb-8">
+                    <h3 class="text-xl font-medium mb-4 text-accent-color" id="student-form-title">Add New Student</h3>
+                    <form id="student-form" class="space-y-4">
+                        <input type="hidden" id="student-id">
+                        <input type="text" id="student-name" placeholder="Full Name" class="w-full p-2 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700" required>
+                        <input type="text" id="student-rollno" placeholder="Roll No" class="w-full p-2 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700" required>
+                        <select id="student-class" class="w-full p-2 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700" required>
+                            <option value="">Select Class</option>
+                            <option value="9th">9th</option>
+                            <option value="10th">10th</option>
+                            <option value="11th">11th</option>
+                            <option value="12th">12th</option>
+                        </select>
+                        <input type="text" id="student-contact" placeholder="Contact Number" class="w-full p-2 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700" required>
+                        <button type="submit" id="student-form-button" class="w-full bg-accent-color text-white p-3 rounded-lg hover:bg-pink-700 transition-colors font-semibold">Add Student</button>
+                        <button type="button" id="student-form-cancel" class="hidden w-full bg-gray-500 text-white p-3 rounded-lg hover:bg-gray-600 transition-colors font-semibold mt-2">Cancel Edit</button>
+                    </form>
+                </div>
+
+                <!-- Student List Table -->
+                <div class="card p-6 rounded-xl">
+                    <h3 class="text-xl font-medium mb-4 text-accent-color">Registered Students</h3>
+                    <input type="text" id="student-search" oninput="renderStudentTable()" placeholder="Search by Name or Roll No..." class="w-full p-2 mb-4 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200 dark:divide-zinc-700">
+                            <thead class="bg-gray-50 dark:bg-zinc-800">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Roll No</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Class</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Contact</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-table-body" class="divide-y divide-gray-200 dark:divide-zinc-700">
+                                <!-- Student Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('student-form').addEventListener('submit', handleStudentSubmit);
+            document.getElementById('student-form-cancel').addEventListener('click', resetStudentForm);
+            renderStudentTable();
+        };
+
+        /** Renders the filtered list of students */
+        const renderStudentTable = () => {
+            const tableBody = document.getElementById('student-table-body');
+            const searchTerm = document.getElementById('student-search')?.value.toLowerCase() || '';
+            
+            const filteredStudents = students.filter(s => 
+                s.name.toLowerCase().includes(searchTerm) || 
+                s.rollNo.toLowerCase().includes(searchTerm)
+            ).sort((a, b) => a.rollNo.localeCompare(b.rollNo));
+
+            tableBody.innerHTML = filteredStudents.map(s => `
+                <tr class="hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">${s.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">${s.rollNo}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">${s.class}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">${s.contact}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm space-x-2">
+                        <button onclick="editStudent('${s.id}')" class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200">Edit</button>
+                        <button onclick="confirmDeleteStudent('${s.id}')" class="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-200">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        };
+
+        /** Handles Add/Edit Student Form Submission */
+        const handleStudentSubmit = (e) => {
+            e.preventDefault();
+            const id = document.getElementById('student-id').value;
+            const name = document.getElementById('student-name').value.trim();
+            const rollNo = document.getElementById('student-rollno').value.trim();
+            const studentClass = document.getElementById('student-class').value;
+            const contact = document.getElementById('student-contact').value.trim();
+
+            if (id) {
+                // Edit existing student
+                const index = students.findIndex(s => s.id === id);
+                if (index > -1) {
+                    students[index] = { id, name, class: studentClass, rollNo, contact };
+                }
+            } else {
+                // Add new student
+                students.push({ id: crypto.randomUUID(), name, class: studentClass, rollNo, contact });
+            }
+
+            saveData('students');
+            resetStudentForm();
+        };
+        
+        /** Populates the form for editing */
+        const editStudent = (id) => {
+            const student = students.find(s => s.id === id);
+            if (!student) return;
+
+            document.getElementById('student-id').value = student.id;
+            document.getElementById('student-name').value = student.name;
+            document.getElementById('student-rollno').value = student.rollNo;
+            document.getElementById('student-class').value = student.class;
+            document.getElementById('student-contact').value = student.contact;
+
+            document.getElementById('student-form-title').textContent = 'Edit Student';
+            document.getElementById('student-form-button').textContent = 'Update Student';
+            document.getElementById('student-form-cancel').classList.remove('hidden');
+        };
+
+        /** Resets the student form */
+        const resetStudentForm = () => {
+            document.getElementById('student-form').reset();
+            document.getElementById('student-id').value = '';
+            document.getElementById('student-form-title').textContent = 'Add New Student';
+            document.getElementById('student-form-button').textContent = 'Add Student';
+            document.getElementById('student-form-cancel').classList.add('hidden');
+            renderStudentTable();
+        };
+
+        /** Prompts for confirmation before deleting a student */
+        const confirmDeleteStudent = (id) => {
+            const student = students.find(s => s.id === id);
+            if (!student) return;
+            
+            showConfirmationModal(
+                'Delete Student',
+                `Are you sure you want to permanently delete student: ${student.name} (${student.rollNo})?`,
+                () => deleteStudent(id)
+            );
+        };
+
+        /** Deletes a student by ID */
+        const deleteStudent = (id) => {
+            students = students.filter(s => s.id !== id);
+            saveData('students');
+            // Clean up related data (optional: attendance, fees, tests)
+            attendance.forEach(a => a.records = a.records.filter(r => r.studentId !== id));
+            fees = fees.filter(f => f.studentId !== id);
+            tests.forEach(t => t.marks = t.marks.filter(m => m.studentId !== id));
+            saveData('attendance');
+            saveData('fees');
+            saveData('tests');
+            
+            renderStudentTable();
+        };
+        
+        /** FEES MANAGEMENT RENDERER & LOGIC **/
+
+        /** Renders the Fees Management screen */
+        const renderFees = () => {
+            const studentOptions = students.map(s => `<option value="${s.id}">${s.name} (${s.rollNo})</option>`).join('');
+            const monthOptions = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'].map(m => `<option value="${m}">${m}</option>`).join('');
+            const currentYear = new Date().getFullYear();
+
+            const screen = document.getElementById('screen-fees');
+            screen.innerHTML = `
+                <h2 class="text-3xl font-semibold mb-6">Fees Management</h2>
+
+                <!-- Add Fees Entry Form -->
+                <div class="card p-6 rounded-xl mb-8">
+                    <h3 class="text-xl font-medium mb-4 text-accent-color">Add New Fees Entry</h3>
+                    <form id="fees-form" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <select id="fees-student-id" class="p-2 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700" required>
+                            <option value="">Select Student</option>
+                            ${studentOptions}
+                        </select>
+                        <select id="fees-month" class="p-2 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700" required>
+                            <option value="">Select Month</option>
+                            ${monthOptions}
+                        </select>
+                        <input type="number" id="fees-year" value="${currentYear}" placeholder="Year" class="p-2 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700" required>
+                        <input type="number" id="fees-amount" placeholder="Amount (Rs.)" class="p-2 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700" required>
+                        <select id="fees-status" class="p-2 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700" required>
+                            <option value="Unpaid">Unpaid</option>
+                            <option value="Paid">Paid</option>
+                        </select>
+                        <button type="submit" class="bg-accent-color text-white p-2 rounded-lg hover:bg-pink-700 transition-colors font-semibold col-span-1 md:col-span-3">Add Fees Entry</button>
+                    </form>
+                </div>
+
+                <!-- Fees Report/Table -->
+                <div class="card p-6 rounded-xl">
+                    <h3 class="text-xl font-medium mb-4 text-accent-color">Fees Report</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <select id="fees-filter-month" onchange="renderFeesTable()" class="p-2 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700">
+                            <option value="">Filter by Month</option>
+                            ${monthOptions}
+                        </select>
+                        <select id="fees-filter-class" onchange="renderFeesTable()" class="p-2 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700">
+                            <option value="">Filter by Class</option>
+                            <option value="9th">9th</option>
+                            <option value="10th">10th</option>
+                            <option value="11th">11th</option>
+                            <option value="12th">12th</option>
+                        </select>
+                        <select id="fees-filter-status" onchange="renderFeesTable()" class="p-2 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700">
+                            <option value="">Filter by Status</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Unpaid">Unpaid</option>
+                        </select>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200 dark:divide-zinc-700">
+                            <thead class="bg-gray-50 dark:bg-zinc-800">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Student</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Class</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Month/Year</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider">Amount</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fees-report-table" class="divide-y divide-gray-200 dark:divide-zinc-700">
+                                <!-- Fees Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('fees-form').addEventListener('submit', handleFeesSubmit);
+            renderFeesTable();
+        };
+
+        /** Handles Add Fees Form Submission */
+        const handleFeesSubmit = (e) => {
+            e.preventDefault();
+            const studentId = document.getElementById('fees-student-id').value;
+            const month = document.getElementById('fees-month').value;
+            const year = document.getElementById('fees-year').value;
+            const amount = parseInt(document.getElementById('fees-amount').value);
+            const status = document.getElementById('fees-status').value;
+
+            if (!studentId) { alert('Please select a student.'); return; }
+            if (fees.some(f => f.studentId === studentId && f.month === `${month} ${year}`)) {
+                alert('Fees entry for this student and month already exists. Please update the existing entry.');
+                return;
+            }
+
+            fees.push({
+                id: crypto.randomUUID(),
+                studentId,
+                month: `${month} ${year}`,
+                amount,
+                status
+            });
+
+            saveData('fees');
+            document.getElementById('fees-form').reset();
+            renderFeesTable();
+        };
+
+        /** Renders the Fees Report table with filters */
+        const renderFeesTable = () => {
+            const tableBody = document.getElementById('fees-report-table');
+            const filterMonth = document.getElementById('fees-filter-month').value;
+            const filterClass = document.getElementById('fees-filter-class').value;
+            const filterStatus = document.getElementById('fees-filter-status').value;
+
+            let filteredFees = fees.map(f => ({
+                ...f,
+                student: students.find(s => s.id === f.studentId)
+            })).filter(f => f.student); // Only show fees for existing students
+            
+            if (filterMonth) {
+                filteredFees = filteredFees.filter(f => f.month.startsWith(filterMonth));
+            }
+            if (filterClass) {
+                filteredFees = filteredFees.filter(f => f.student.class === filterClass);
+            }
+            if (filterStatus) {
+                filteredFees = filteredFees.filter(f => f.status === filterStatus);
+            }
+
+            // Sort by month/year descending
+            filteredFees.sort((a, b) => new Date(b.month) - new Date(a.month));
+
+
+            tableBody.innerHTML = filteredFees.map(f => {
+                const statusColor = f.status === 'Paid' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300' : 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300';
+                
+                return `
+                    <tr class="hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">${f.student.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">${f.student.class}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">${f.month}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-right">Rs. ${f.amount.toLocaleString()}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusColor}">${f.status}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <button onclick="toggleFeesStatus('${f.id}', '${f.status}')" class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200">
+                                ${f.status === 'Paid' ? 'Mark Unpaid' : 'Mark Paid'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        };
+        
+        /** Toggles the payment status of a fees entry */
+        const toggleFeesStatus = (id, currentStatus) => {
+            const entryIndex = fees.findIndex(f => f.id === id);
+            if (entryIndex > -1) {
+                fees[entryIndex].status = currentStatus === 'Paid' ? 'Unpaid' : 'Paid';
+                saveData('fees');
+                renderFeesTable();
+            }
+        };
+
+
+        /** TEST MANAGEMENT RENDERER & LOGIC **/
+
+        /** Renders the Test Management screen */
+        const renderTests = () => {
+            const classOptions = ['9th', '10th', '11th', '12th'].map(c => `<option value="${c}">${c}</option>`).join('');
+            
+            const screen = document.getElementById('screen-tests');
+            screen.innerHTML = `
+                <h2 class="text-3xl font-semibold mb-6">Test Management</h2>
+
+                <!-- Create Test Form -->
+                <div class="card p-6 rounded-xl mb-8">
+                    <h3 class="text-xl font-medium mb-4 text-accent-color">Create New Test</h3>
+                    <form id="test-create-form" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <input type="text" id="test-title" placeholder="Test Title (e.g., Mid-Term Physics)" class="p-2 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700 col-span-1 md:col-span-2" required>
+                        <select id="test-class" class="p-2 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700" required>
+                            <option value="">Select Class</option>
+                            ${classOptions}
+                        </select>
+                        <input type="date" id="test-date" class="p-2 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700" required>
+                        <input type="number" id="test-max-marks" placeholder="Total Marks" class="p-2 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700" required>
+                        <button type="submit" class="bg-accent-color text-white p-2 rounded-lg hover:bg-pink-700 transition-colors font-semibold col-span-1 md:col-span-4">Create Test</button>
+                    </form>
+                </div>
+
+                <!-- Test List & Mark Entry -->
+                <div class="card p-6 rounded-xl">
+                    <h3 class="text-xl font-medium mb-4 text-accent-color">Existing Tests</h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200 dark:divide-zinc-700">
+                            <thead class="bg-gray-50 dark:bg-zinc-800">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Title / Class</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Max Marks</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="test-list-body" class="divide-y divide-gray-200 dark:divide-zinc-700">
+                                <!-- Test Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Mark Entry Section (Initially Hidden) -->
+                <div id="mark-entry-section" class="card p-6 rounded-xl mt-8 hidden">
+                    <h3 class="text-xl font-medium mb-4 text-accent-color" id="mark-entry-title">Enter Marks</h3>
+                    <form id="mark-entry-form" class="space-y-4">
+                        <input type="hidden" id="current-test-id">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200 dark:divide-zinc-700">
+                                <thead class="bg-gray-50 dark:bg-zinc-800">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Student Name</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Roll No</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Marks Obtained</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="mark-entry-table-body" class="divide-y divide-gray-200 dark:divide-zinc-700">
+                                    <!-- Mark Inputs -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 text-white p-3 rounded-lg hover:bg-green-700 transition-colors font-semibold">Save Marks</button>
+                    </form>
+                </div>
+            `;
+            
+            document.getElementById('test-create-form').addEventListener('submit', handleTestCreate);
+            document.getElementById('mark-entry-form').addEventListener('submit', handleMarkEntrySubmit);
+            renderTestList();
+        };
+
+        /** Handles Test Creation Form Submission */
+        const handleTestCreate = (e) => {
+            e.preventDefault();
+            const title = document.getElementById('test-title').value.trim();
+            const testClass = document.getElementById('test-class').value;
+            const date = document.getElementById('test-date').value;
+            const maxMarks = parseInt(document.getElementById('test-max-marks').value);
+
+            if (maxMarks <= 0) { alert('Max Marks must be greater than 0.'); return; }
+
+            tests.push({
+                id: crypto.randomUUID(),
+                title,
+                class: testClass,
+                date,
+                maxMarks,
+                marks: [] // Empty array for marks initially
+            });
+
+            saveData('tests');
+            document.getElementById('test-create-form').reset();
+            renderTestList();
+        };
+
+        /** Renders the list of created tests */
+        const renderTestList = () => {
+            const tableBody = document.getElementById('test-list-body');
+            
+            // Sort tests by date descending
+            tests.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            tableBody.innerHTML = tests.map(t => `
+                <tr class="hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">${t.title} / ${t.class}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">${t.date}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">${t.maxMarks}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm space-x-2">
+                        <button onclick="showMarkEntry('${t.id}')" class="text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-200">Enter Marks</button>
+                        <button onclick="downloadTestResults('${t.id}')" class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-200">Download Result</button>
+                    </td>
+                </tr>
+            `).join('');
+        };
+        
+        /** Shows the mark entry form for a specific test */
+        const showMarkEntry = (testId) => {
+            const test = tests.find(t => t.id === testId);
+            if (!test) return;
+
+            document.getElementById('current-test-id').value = testId;
+            document.getElementById('mark-entry-title').textContent = `Enter Marks for: ${test.title} (${test.class}) - Max Marks: ${test.maxMarks}`;
+            
+            const studentsInClass = students.filter(s => s.class === test.class).sort((a, b) => a.rollNo.localeCompare(b.rollNo));
+            const tableBody = document.getElementById('mark-entry-table-body');
+
+            tableBody.innerHTML = studentsInClass.map(s => {
+                const existingMark = test.marks.find(m => m.studentId === s.id)?.score || '';
+                return `
+                    <tr class="hover:bg-gray-50 dark:hover:bg-zinc-800">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">${s.name}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">${s.rollNo}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <input type="number" name="mark-${s.id}" value="${existingMark}" min="0" max="${test.maxMarks}" placeholder="Score" class="w-24 p-1 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700 text-right" required>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            
+            document.getElementById('mark-entry-section').classList.remove('hidden');
+            // Scroll to the mark entry section
+            document.getElementById('mark-entry-section').scrollIntoView({ behavior: 'smooth' });
+        };
+        
+        /** Handles the submission of the mark entry form */
+        const handleMarkEntrySubmit = (e) => {
+            e.preventDefault();
+            const testId = document.getElementById('current-test-id').value;
+            const testIndex = tests.findIndex(t => t.id === testId);
+            
+            if (testIndex === -1) return;
+
+            const test = tests[testIndex];
+            const studentsInClass = students.filter(s => s.class === test.class);
+            const newMarks = [];
+            
+            studentsInClass.forEach(s => {
+                const input = e.target.querySelector(`input[name="mark-${s.id}"]`);
+                if (input) {
+                    const score = parseInt(input.value);
+                    if (score >= 0 && score <= test.maxMarks) {
+                        newMarks.push({ studentId: s.id, score });
+                    } else {
+                        alert(`Invalid score for ${s.name}. Score must be between 0 and ${test.maxMarks}.`);
+                        return; // Stop submission
+                    }
+                }
+            });
+
+            test.marks = newMarks;
+            saveData('tests');
+            alert('Marks saved successfully!');
+            document.getElementById('mark-entry-section').classList.add('hidden');
+        };
+
+        /** Generates and downloads the test results as an HTML file */
+        const downloadTestResults = (testId) => {
+            const test = tests.find(t => t.id === testId);
+            if (!test) return;
+
+            const results = students.filter(s => s.class === test.class).map(s => {
+                const markEntry = test.marks.find(m => m.studentId === s.id);
+                const score = markEntry ? markEntry.score : 'N/A';
+                const percentage = markEntry ? ((score / test.maxMarks) * 100).toFixed(2) : 'N/A';
+                const status = percentage !== 'N/A' ? (percentage >= 40 ? 'Pass' : 'Fail') : 'Pending';
+
+                return { name: s.name, rollNo: s.rollNo, score, percentage, status };
+            }).sort((a, b) => b.score - a.score); // Sort by score descending
+
+            // Generate HTML table content
+            let htmlContent = `
+                <html>
+                <head>
+                    <title>${test.title} Results</title>
+                    <style>
+                        body { font-family: sans-serif; padding: 20px; }
+                        h1 { color: #db2777; border-bottom: 2px solid #fce7f3; padding-bottom: 10px; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        th { background-color: #fce7f3; color: #333; }
+                        .pass { color: green; font-weight: bold; }
+                        .fail { color: red; font-weight: bold; }
+                    </style>
+                </head>
+                <body>
+                    <h1>Result for: ${test.title} (${test.class})</h1>
+                    <p>Date: ${test.date} | Total Marks: ${test.maxMarks}</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Name</th>
+                                <th>Roll No</th>
+                                <th>Marks Obtained</th>
+                                <th>Percentage (%)</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${results.map((r, index) => `
+                                <tr>
+                                    <td>${index + 1}</td>
+                                    <td>${r.name}</td>
+                                    <td>${r.rollNo}</td>
+                                    <td>${r.score} / ${test.maxMarks}</td>
+                                    <td>${r.percentage}</td>
+                                    <td class="${r.status.toLowerCase()}">${r.status}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${test.title.replace(/\s/g, '_')}_${test.class}_Result.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        };
+
+
+        /** SETTINGS RENDERER & LOGIC **/
+
+        /** Renders the Settings screen */
+        const renderSettings = () => {
+            const screen = document.getElementById('screen-settings');
+            const isDark = settings.theme === 'dark';
+
+            screen.innerHTML = `
+                <h2 class="text-3xl font-semibold mb-6">Settings</h2>
+
+                <!-- General Settings Card -->
+                <div class="card p-6 rounded-xl mb-8 space-y-4">
+                    <h3 class="text-xl font-medium mb-4 text-accent-color">General Configuration</h3>
+                    
+                    <div>
+                        <label for="setting-institute-name" class="block text-sm font-medium mb-1">Institute Name</label>
+                        <input type="text" id="setting-institute-name" value="${settings.instituteName}" class="w-full p-2 border border-gray-300 dark:border-zinc-600 rounded-lg dark:bg-zinc-700">
+                        <button onclick="updateInstituteName()" class="mt-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">Save Name</button>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-medium">Theme Toggle (Light / Dark)</span>
+                        <!-- Custom Toggle Switch -->
+                        <button onclick="toggleTheme()" class="relative inline-flex items-center h-6 rounded-full w-11 transition-colors ${isDark ? 'bg-pink-600' : 'bg-gray-300'}" role="switch" aria-checked="${isDark}">
+                            <span class="sr-only">Toggle theme</span>
+                            <span aria-hidden="true" class="inline-block w-4 h-4 transform bg-white rounded-full transition-transform ${isDark ? 'translate-x-6' : 'translate-x-1'}"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Danger Zone Card -->
+                <div class="card p-6 rounded-xl border border-red-400 dark:border-red-600">
+                    <h3 class="text-xl font-medium mb-4 text-red-600 dark:text-red-400">Danger Zone</h3>
+                    <p class="text-sm mb-4">Permanently delete ALL application data (students, attendance, fees, tests) from your browser's local storage. This action cannot be undone.</p>
+                    <button onclick="confirmResetData()" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-semibold">Reset All Data</button>
+                </div>
+            `;
+        };
+
+        /** Updates the institute name in settings */
+        const updateInstituteName = () => {
+            const newName = document.getElementById('setting-institute-name').value.trim();
+            if (newName && newName !== settings.instituteName) {
+                settings.instituteName = newName;
+                saveData('settings');
+                applyTheme(); // Re-apply to update display name
+                alert('Institute Name updated successfully!');
+                showScreen('settings'); // Re-render settings screen
+            }
+        };
+
+        /** Prompts for confirmation before resetting all data */
+        const confirmResetData = () => {
+            showConfirmationModal(
+                'WARNING: Reset All Data',
+                'Are you absolutely sure you want to delete ALL Rose Academy data from your browser? This cannot be undone.',
+                resetAllData
+            );
+        };
+
+        /** Resets all data in localStorage and reloads the app */
+        const resetAllData = () => {
+            DATA_KEYS.forEach(key => localStorage.removeItem(key));
+            localStorage.removeItem('settings');
+            location.reload(); // Hard reload to re-initialize with default data
+        };
+
+
+        /** INITIALIZATION **/
+
+        /** Initializes the application */
+        const initApp = () => {
+            loadData();
+            applyTheme();
+            document.getElementById('loading').classList.add('hidden');
+            showScreen('dashboard');
+        };
+
+        // Initialize the app when the window loads
+        window.onload = initApp;
+
+    </script>
+
+</body>
+</html>
